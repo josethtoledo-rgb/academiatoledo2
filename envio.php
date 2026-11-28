@@ -1,23 +1,31 @@
 <?php
-    $host="localhost";
-    $user="root";
-    $password="";
-    $db="academia";
-    $con=mysqli_connect($host, $user, $password, $db)or die("Problemas al conectar");
-        mysqli_select_db($con,$db);
-    //Trabajando con las variables
-    $nombres=$_POST["nombres"];
-    $direction=$_POST["direction"];
-    $correo=$_POST["correo"];
-    $comentarios=$_POST["comentarios"];
-    $sql="INSERT INTO datos VALUES ('$nombres','$direction','$correo','$comentarios')";
-    $ejecutar=mysqli_query($con,$sql);
-    //Usamos las condiciones
-    if (!$ejecutar){
-        echo "<script>alert('Problemas al Enviar')</script>";
-        echo "<script>window.location.href=('index.html')</script>";
-    } else {
-        echo "<script>alert('Datos enviados correctamente')</script>";
-        echo "<script>window.location.href=('index.html')</script>";
-    }
-?>
+header("Content-Type: application/json; charset=utf-8");
+require_once "conexion.php";
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    echo json_encode(["ok" => false, "mensaje" => "Metodo no permitido"]);
+    exit;
+}
+
+$nombres = isset($_POST["nombres"]) ? trim($_POST["nombres"]) : "";
+$direction = isset($_POST["direction"]) ? trim($_POST["direction"]) : "";
+$correo = isset($_POST["correo"]) ? trim($_POST["correo"]) : "";
+$comentarios = isset($_POST["comentarios"]) ? trim($_POST["comentarios"]) : "";
+
+if ($nombres === "" || $direction === "" || $correo === "" || $comentarios === "") {
+    echo json_encode(["ok" => false, "mensaje" => "Completa todos los campos"]);
+    exit;
+}
+
+try {
+    $stmt = $pdo->prepare("INSERT INTO datos (nombres, direction, correo, comentarios) VALUES (:nombres, :direction, :correo, :comentarios)");
+    $stmt->execute([
+        ":nombres" => $nombres,
+        ":direction" => $direction,
+        ":correo" => $correo,
+        ":comentarios" => $comentarios,
+    ]);
+    echo json_encode(["ok" => true, "mensaje" => "Datos enviados correctamente"]);
+} catch (PDOException $e) {
+    echo json_encode(["ok" => false, "mensaje" => "Problemas al Enviar"]);
+}
