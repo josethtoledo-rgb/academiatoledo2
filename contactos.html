@@ -15,6 +15,53 @@
             <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     </head>
 
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("formContacto");
+        if (!form) return;
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const nombres = form.querySelector('input[name="nombres"]').value.trim();
+            const direction = form.querySelector('input[name="direction"]').value.trim();
+            const correo = form.querySelector('input[name="correo"]').value.trim();
+            const comentarios = form.querySelector('textarea[name="comentarios"]').value.trim();
+
+            if (!nombres || !direction || !correo || !comentarios) {
+                alert("Por favor completa todos los campos.");
+                return;
+            }
+
+            const btn = form.querySelector("button");
+            const textoBtn = btn ? btn.textContent : "Enviar";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Enviando...";
+            }
+
+            try {
+                const resp = await fetch("envio.php", {
+                    method: "POST",
+                    body: new FormData(form)
+                });
+                const data = await resp.json();
+                alert(data.mensaje);
+                if (data.ok) {
+                    form.reset();                    
+                }
+            } catch (err) {
+                alert("Error al conectar con el servidor.");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = textoBtn;
+                }
+            }
+        });
+    });
+    </script>
+
     <body>
         <nav class="navbar navbar-expand-lg bg-dark navbar-dark fixed-top">
             <div class="container">
@@ -61,7 +108,7 @@
                     <div class="col-lg-4">
                         <div class="card">
                             <div class="card-body">
-                        <form action="envio.php" method="POST">
+                        <form action="envio.php" method="POST" id="formContacto">
                             <p>Apellidos y Nombres</p>
                             <input type="text" class="form-control" placeholder="Ingresa tus Nombres" name="nombres">
                             <br>
